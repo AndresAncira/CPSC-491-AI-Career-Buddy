@@ -117,6 +117,25 @@ token and replace the secret.
 - `SUPABASE_URL` and `SUPABASE_ANON_KEY` are provided to functions by Supabase automatically.
 - Nothing secret goes in the repo, `.env.example` files, workflow logs, or health endpoint responses.
 
+## CORS allowlist (`ALLOWED_ORIGINS`)
+
+Edge Functions only send `Access-Control-Allow-Origin` for origins in the
+`ALLOWED_ORIGINS` Supabase secret: a comma-separated list of exact origins
+(scheme + host + port, no path). Whitespace and trailing slashes are ignored.
+
+```sh
+supabase secrets set ALLOWED_ORIGINS="https://career-buddy-site.<account-subdomain>.workers.dev,https://www.example.com" --project-ref <ref>
+```
+
+- Allowed origin: the response echoes that exact origin. Every response also
+  sends `Vary: Origin`.
+- Any other origin: no `Access-Control-Allow-Origin` header (never `*`), and an
+  `OPTIONS` preflight gets `403`, so the browser blocks the call.
+- No `Origin` header (curl, server-to-server, the `/health` smoke checks):
+  requests work normally; CORS does not apply.
+- Unset: falls back to `http://localhost:3000,http://127.0.0.1:3000` for local
+  development. Set it in production, or the deployed frontend is blocked.
+
 ## Database migrations
 
 Automated since C40CS-35. Migrations live in `supabase/migrations/` and are

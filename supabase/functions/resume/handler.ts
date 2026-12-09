@@ -4,7 +4,7 @@
  */
 
 import { type AuthContext, authenticate } from "../_shared/auth.ts";
-import { corsHeaders, fail, HttpError, ok } from "../_shared/http.ts";
+import { fail, HttpError, ok, preflight } from "../_shared/http.ts";
 import { extractResumeText } from "../_shared/resume/extract.ts";
 import {
   generateFeedback,
@@ -54,8 +54,8 @@ const MAX_TARGET_ROLE = 100;
 
 // Public health response used by post-deployment smoke checks.
 // Keep this intentionally small and free of secrets or environment details.
-function health(): Response {
-  return ok({
+function health(req: Request): Response {
+  return ok(req, {
     status: "ok",
     service: "resume",
   });
@@ -107,7 +107,7 @@ async function upload(
 
   await store.save(userId, file.name, skills);
 
-  return ok({
+  return ok(req, {
     filename: file.name,
     sizeBytes: file.size,
     characters: text.length,
@@ -126,6 +126,7 @@ async function savedSkills(
   const saved = await store.load(userId);
 
   return ok(
+    req,
     saved ?? {
       filename: null,
       skills: [],
@@ -173,7 +174,7 @@ async function feedback(req: Request, deps: ResumeDeps): Promise<Response> {
 
   const generate = deps.feedback ?? defaultDeps.feedback!;
   const result = await generate(text, targetRole);
-  return ok({ ...result, targetRole });
+  return ok(req, { ...result, targetRole });
 }
 
 export function createResumeHandler(
@@ -182,9 +183,7 @@ export function createResumeHandler(
   return async (req: Request): Promise<Response> => {
     // Preflight - CORS
     if (req.method === "OPTIONS") {
-      return new Response("ok", {
-        headers: corsHeaders,
-      });
+      return preflight(req);
     }
 
     try {
@@ -196,7 +195,7 @@ export function createResumeHandler(
         req.method === "GET" &&
         path.endsWith("/health")
       ) {
-        return health();
+        return health(req);
       }
 
       if (req.method === "POST" && path.endsWith("/feedback")) {
@@ -223,7 +222,7 @@ export function createResumeHandler(
         "Use POST /resume to upload, GET /resume/skills to read skills, POST /resume/feedback for AI feedback, or GET /resume/health for health verification.",
       );
     } catch (error) {
-      return fail(error);
+      return fail(req, error);
     }
   };
 }

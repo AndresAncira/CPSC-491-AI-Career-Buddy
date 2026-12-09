@@ -261,10 +261,17 @@ Deno.test("rejects other methods and sub-routes", async () => {
 Deno.test("OPTIONS returns CORS headers", async () => {
   const { handler } = setup();
   const res = await handler(
-    new Request("http://localhost/profile", { method: "OPTIONS" }),
+    new Request("http://localhost/profile", {
+      method: "OPTIONS",
+      headers: { Origin: "http://localhost:3000" },
+    }),
   );
   await res.body?.cancel();
-  strictEqual(res.headers.get("Access-Control-Allow-Origin"), "*");
+  strictEqual(
+    res.headers.get("Access-Control-Allow-Origin"),
+    "http://localhost:3000",
+  );
+  strictEqual(res.headers.get("Vary"), "Origin");
 });
 
 // Hostile and malformed input (C40CS-50) - every case is a 4xx with the

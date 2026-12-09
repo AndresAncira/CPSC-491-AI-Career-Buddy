@@ -2,7 +2,7 @@
  * replace (POST /profile) the signed-in user's profile.
  */
 import { type AuthContext, authenticate } from "../_shared/auth.ts";
-import { corsHeaders, fail, HttpError, ok } from "../_shared/http.ts";
+import { fail, HttpError, ok, preflight } from "../_shared/http.ts";
 import {
   type CareerProfileStore,
   supabaseCareerProfileStore,
@@ -41,7 +41,7 @@ async function requireUser(req: Request, deps: ProfileDeps) {
 // Read - No profile yet is normal for a new user, so 200 with data: null
 async function getProfile(req: Request, deps: ProfileDeps) {
   const { userId, store } = await requireUser(req, deps);
-  return ok(await store.findByUser(userId));
+  return ok(req, await store.findByUser(userId));
 }
 
 // Save - user_id always comes from the token, never the body
@@ -49,11 +49,11 @@ async function saveProfile(req: Request, deps: ProfileDeps) {
   const { userId, store } = await requireUser(req, deps);
   const body = await req.json().catch(() => null);
   const input = validateCareerProfile(body);
-  return ok(await store.upsertForUser(userId, input), 201);
+  return ok(req, await store.upsertForUser(userId, input), 201);
 }
 
-function health(): Response {
-  return ok({
+function health(req: Request): Response {
+  return ok(req, {
     status: "ok",
     service: "profile",
   });
@@ -62,7 +62,7 @@ function health(): Response {
 export function createProfileHandler(deps: ProfileDeps = defaultDeps) {
   return async (req: Request): Promise<Response> => {
     if (req.method === "OPTIONS") {
-      return new Response("ok", { headers: corsHeaders });
+      return preflight(req);
     }
 
     try {
@@ -73,7 +73,7 @@ export function createProfileHandler(deps: ProfileDeps = defaultDeps) {
         path.length === 1 &&
         path[0] === "health"
       ) {
-        return health();
+        return health(req);
       }
 
       if (path.length > 0) {
@@ -93,7 +93,7 @@ export function createProfileHandler(deps: ProfileDeps = defaultDeps) {
         "Use GET /profile or POST /profile.",
       );
     } catch (error) {
-      return fail(error);
+      return fail(req, error);
     }
   };
 }
