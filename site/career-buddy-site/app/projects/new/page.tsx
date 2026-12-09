@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 import { createProject, type ProjectStatus } from "../../../lib/projects";
@@ -65,6 +66,13 @@ export default function AddProjectPage() {
   return (
     <div className="flex min-h-screen justify-center bg-background px-6 py-16">
       <main className="w-full max-w-2xl">
+        <Link
+          href="/projects"
+          className="mb-4 inline-block text-sm font-medium text-accent underline"
+        >
+          Back to portfolio
+        </Link>
+
         <div className="rounded-2xl border border-line bg-card p-8">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Add Project
@@ -197,7 +205,10 @@ export default function AddProjectPage() {
 
             {successMessage && (
               <p className="rounded-lg bg-success-soft px-4 py-3 text-sm text-success">
-                {successMessage}
+                {successMessage}{" "}
+                <Link href="/projects" className="font-medium underline">
+                  View portfolio
+                </Link>
               </p>
             )}
 
