@@ -4,7 +4,7 @@ import {
   type SupabaseClient,
 } from "npm:@supabase/supabase-js@^2";
 import { type AuthContext, authenticate } from "../_shared/auth.ts";
-import { corsHeaders, fail, HttpError, ok } from "../_shared/http.ts";
+import { fail, HttpError, ok, preflight } from "../_shared/http.ts";
 import {
   type CareerProfileStore,
   supabaseCareerProfileStore,
@@ -106,7 +106,7 @@ async function listJobs(
     deps,
   );
 
-  return ok(jobs, 200, {
+  return ok(req, jobs, 200, {
     matching: { status },
     pagination: {
       page,
@@ -118,6 +118,7 @@ async function listJobs(
 }
 
 async function getJob(
+  req: Request,
   id: string,
   auth: AuthContext | null,
   deps: JobsDeps,
@@ -126,11 +127,11 @@ async function getJob(
   if (!job) throw new HttpError(404, "RESOURCE_NOT_FOUND", "Job not found.");
 
   const { jobs, status } = await addMatchData([job], auth, deps);
-  return ok(jobs[0], 200, { matching: { status } });
+  return ok(req, jobs[0], 200, { matching: { status } });
 }
 
-function health(): Response {
-  return ok({
+function health(req: Request): Response {
+  return ok(req, {
     status: "ok",
     service: "jobs",
   });
@@ -139,7 +140,7 @@ function health(): Response {
 export function createJobsHandler(deps: JobsDeps = defaultDeps) {
   return async (req: Request): Promise<Response> => {
     if (req.method === "OPTIONS") {
-      return new Response("ok", { headers: corsHeaders });
+      return preflight(req);
     }
 
     try {
@@ -159,17 +160,17 @@ export function createJobsHandler(deps: JobsDeps = defaultDeps) {
         path.length === 1 &&
         path[0] === "health"
       ) {
-        return health();
+        return health(req);
       }
 
       const auth = await deps.authenticate(req);
 
       if (path.length === 0) return await listJobs(req, auth, deps);
-      if (path.length === 1) return await getJob(path[0], auth, deps);
+      if (path.length === 1) return await getJob(req, path[0], auth, deps);
 
       throw new HttpError(404, "RESOURCE_NOT_FOUND", "Job route not found.");
     } catch (error) {
-      return fail(error);
+      return fail(req, error);
     }
   };
 }

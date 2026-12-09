@@ -1,5 +1,11 @@
 import { type AuthContext, authenticate } from "../_shared/auth.ts";
-import { corsHeaders, fail, HttpError, ok } from "../_shared/http.ts";
+import {
+  corsHeaders,
+  fail,
+  HttpError,
+  ok,
+  preflight,
+} from "../_shared/http.ts";
 import {
   type ProjectStore,
   supabaseProjectStore,
@@ -82,10 +88,7 @@ async function createProject(
     );
   }
 
-  return ok(
-    await store.create(userId, validation.dto),
-    201,
-  );
+  return ok(req, await store.create(userId, validation.dto), 201);
 }
 
 async function listProjects(
@@ -94,7 +97,7 @@ async function listProjects(
 ): Promise<Response> {
   const { userId, store } = await requireUser(req, deps);
 
-  return ok(await store.findByUser(userId));
+  return ok(req, await store.findByUser(userId));
 }
 
 async function getProject(
@@ -110,7 +113,7 @@ async function getProject(
     notFound();
   }
 
-  return ok(project);
+  return ok(req, project);
 }
 
 async function updateProject(
@@ -140,7 +143,7 @@ async function updateProject(
     notFound();
   }
 
-  return ok(project);
+  return ok(req, project);
 }
 
 async function deleteProject(
@@ -158,12 +161,12 @@ async function deleteProject(
 
   return new Response(null, {
     status: 204,
-    headers: corsHeaders,
+    headers: corsHeaders(req),
   });
 }
 
-function health(): Response {
-  return ok({
+function health(req: Request): Response {
+  return ok(req, {
     status: "ok",
     service: "projects",
   });
@@ -174,9 +177,7 @@ export function createProjectsHandler(
 ) {
   return async (req: Request): Promise<Response> => {
     if (req.method === "OPTIONS") {
-      return new Response("ok", {
-        headers: corsHeaders,
-      });
+      return preflight(req);
     }
 
     try {
@@ -187,7 +188,7 @@ export function createProjectsHandler(
         path.length === 1 &&
         path[0] === "health"
       ) {
-        return health();
+        return health(req);
       }
 
       if (path.length === 0) {
@@ -234,7 +235,7 @@ export function createProjectsHandler(
         "Project route not found.",
       );
     } catch (error) {
-      return fail(error);
+      return fail(req, error);
     }
   };
 }

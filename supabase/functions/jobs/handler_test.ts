@@ -136,10 +136,17 @@ Deno.test("validates pagination params", async () => {
 Deno.test("OPTIONS returns CORS headers", async () => {
   const handler = fakeDeps(undefined);
   const res = await handler(
-    new Request("http://localhost/jobs", { method: "OPTIONS" }),
+    new Request("http://localhost/jobs", {
+      method: "OPTIONS",
+      headers: { Origin: "http://localhost:3000" },
+    }),
   );
   await res.body?.cancel();
-  strictEqual(res.headers.get("Access-Control-Allow-Origin"), "*");
+  strictEqual(
+    res.headers.get("Access-Control-Allow-Origin"),
+    "http://localhost:3000",
+  );
+  strictEqual(res.headers.get("Vary"), "Origin");
 });
 
 Deno.test("GET /jobs/health returns 200 without authentication", async () => {

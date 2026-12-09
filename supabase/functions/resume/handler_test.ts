@@ -354,6 +354,7 @@ Deno.test("OPTIONS returns CORS headers", async () => {
   const res = await handler(
     new Request("http://localhost/resume", {
       method: "OPTIONS",
+      headers: { Origin: "http://localhost:3000" },
     }),
   );
 
@@ -361,8 +362,9 @@ Deno.test("OPTIONS returns CORS headers", async () => {
 
   strictEqual(
     res.headers.get("Access-Control-Allow-Origin"),
-    "*",
+    "http://localhost:3000",
   );
+  strictEqual(res.headers.get("Vary"), "Origin");
 });
 
 // Helper - POST /resume/feedback with a JSON body
