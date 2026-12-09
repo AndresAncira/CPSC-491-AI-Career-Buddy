@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import Button from "../../components/ui/Button";
+import StateMessage from "../../components/ui/StateMessage";
 import { getProjects, type Project } from "../../lib/projects";
 
 function formatStatus(status: Project["status"]) {
@@ -39,24 +41,36 @@ export default function ProjectsPage() {
   return (
     <div className="min-h-screen bg-background px-6 py-16">
       <main className="mx-auto w-full max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-            Portfolio Projects
-          </h1>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+              Portfolio Projects
+            </h1>
 
-          <p className="mt-2 text-sm text-muted">
-            Review the projects saved to your portfolio.
-          </p>
+            <p className="mt-2 text-sm text-muted">
+              Review the projects saved to your portfolio.
+            </p>
+          </div>
+
+          <Button href="/projects/new" className="w-fit">
+            Add project
+          </Button>
         </div>
 
         {isLoading && (
-          <div className="rounded-2xl border border-line bg-card p-8 text-sm text-muted">
+          <div
+            role="status"
+            className="rounded-2xl border border-line bg-card p-8 text-sm text-muted"
+          >
             Loading projects...
           </div>
         )}
 
         {!isLoading && errorMessage && (
-          <div className="rounded-2xl border border-danger-line bg-danger-soft p-6 text-sm text-danger">
+          <div
+            role="alert"
+            className="rounded-2xl border border-danger-line bg-danger-soft p-6 text-sm text-danger"
+          >
             {errorMessage}
           </div>
         )}
@@ -64,15 +78,15 @@ export default function ProjectsPage() {
         {!isLoading &&
           !errorMessage &&
           projects.length === 0 && (
-          <div className="rounded-2xl border border-line bg-card p-8 text-center">
-            <h2 className="text-lg font-medium text-foreground">
-              No projects yet
-            </h2>
-
-            <p className="mt-2 text-sm text-muted">
-              Projects you add to your portfolio will appear here.
-            </p>
-          </div>
+          <StateMessage
+            title="No projects yet"
+            description="Add a project to show the skills you've used in your work."
+            action={
+              <Button href="/projects/new" variant="secondary">
+                Add your first project
+              </Button>
+            }
+          />
         )}
 
         {!isLoading &&

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 import { createProject, type ProjectStatus } from "../../../lib/projects";
@@ -65,6 +66,13 @@ export default function AddProjectPage() {
   return (
     <div className="flex min-h-screen justify-center bg-background px-6 py-16">
       <main className="w-full max-w-2xl">
+        <Link
+          href="/projects"
+          className="mb-4 inline-block text-sm font-medium text-accent underline"
+        >
+          Back to portfolio
+        </Link>
+
         <div className="rounded-2xl border border-line bg-card p-8">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Add Project
@@ -132,11 +140,12 @@ export default function AddProjectPage() {
                 value={skills}
                 onChange={(event) => setSkills(event.target.value)}
                 required
+                aria-describedby="skills-hint"
                 className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
                 placeholder="TypeScript, React, PostgreSQL"
               />
 
-              <p className="text-xs text-muted">
+              <p id="skills-hint" className="text-xs text-muted">
                 Separate skills with commas.
               </p>
             </div>
@@ -154,11 +163,12 @@ export default function AddProjectPage() {
                 type="text"
                 value={urls}
                 onChange={(event) => setUrls(event.target.value)}
+                aria-describedby="urls-hint"
                 className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
                 placeholder="https://github.com/..., https://example.com"
               />
 
-              <p className="text-xs text-muted">
+              <p id="urls-hint" className="text-xs text-muted">
                 Optional. Separate multiple URLs with commas.
               </p>
             </div>
@@ -190,14 +200,23 @@ export default function AddProjectPage() {
             </div>
 
             {errorMessage && (
-              <p className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">
+              <p
+                role="alert"
+                className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger"
+              >
                 {errorMessage}
               </p>
             )}
 
             {successMessage && (
-              <p className="rounded-lg bg-success-soft px-4 py-3 text-sm text-success">
-                {successMessage}
+              <p
+                role="status"
+                className="rounded-lg bg-success-soft px-4 py-3 text-sm text-success"
+              >
+                {successMessage}{" "}
+                <Link href="/projects" className="font-medium underline">
+                  View portfolio
+                </Link>
               </p>
             )}
 
