@@ -44,3 +44,28 @@ jobs:
 
       - name: Deploy to Cloudflare Workers
         run: npm run deploy
+
+      # Post-deploy smoke (C40CS-57). Skipped until vars.FRONTEND_URL is set.
+      - name: Smoke check deployed frontend
+        if: ${{ vars.FRONTEND_URL != '' }}
+        env:
+          FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+        run: |
+          code=000
+          for attempt in 1 2 3 4 5; do
+            code="$(curl --silent --location --max-time 15 --output /dev/null --write-out '%{http_code}' "$FRONTEND_URL" || true)"
+            [ "$code" = 200 ] && break
+            echo "Attempt ${attempt}/5: got ${code}, retrying in 5s..."
+            sleep 5
+          done
+          {
+            echo "## Frontend deployed"
+            echo ""
+            echo "- URL: ${FRONTEND_URL}"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Smoke check: HTTP ${code}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != 200 ]; then
+            echo "::error::${FRONTEND_URL} returned HTTP ${code}"
+            exit 1
+          fi
