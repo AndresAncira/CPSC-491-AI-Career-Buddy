@@ -80,6 +80,24 @@ describe("AddProjectPage navigation back to portfolio", () => {
   });
 });
 
+describe("AddProjectPage field hints", () => {
+  it("reads the comma hint with the skills field", () => {
+    render(<AddProjectPage />);
+
+    expect(screen.getByLabelText("Skills demonstrated")).toHaveAccessibleDescription(
+      "Separate skills with commas.",
+    );
+  });
+
+  it("reads the optional hint with the project URLs field", () => {
+    render(<AddProjectPage />);
+
+    expect(screen.getByLabelText("Project URLs")).toHaveAccessibleDescription(
+      "Optional. Separate multiple URLs with commas.",
+    );
+  });
+});
+
 describe("AddProjectPage status messages", () => {
   it("announces a created project as a status message", async () => {
     createProject.mockResolvedValue({ title: "CareerLM Demo Project" });

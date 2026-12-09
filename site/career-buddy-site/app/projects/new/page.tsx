@@ -140,11 +140,12 @@ export default function AddProjectPage() {
                 value={skills}
                 onChange={(event) => setSkills(event.target.value)}
                 required
+                aria-describedby="skills-hint"
                 className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
                 placeholder="TypeScript, React, PostgreSQL"
               />
 
-              <p className="text-xs text-muted">
+              <p id="skills-hint" className="text-xs text-muted">
                 Separate skills with commas.
               </p>
             </div>
@@ -162,11 +163,12 @@ export default function AddProjectPage() {
                 type="text"
                 value={urls}
                 onChange={(event) => setUrls(event.target.value)}
+                aria-describedby="urls-hint"
                 className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
                 placeholder="https://github.com/..., https://example.com"
               />
 
-              <p className="text-xs text-muted">
+              <p id="urls-hint" className="text-xs text-muted">
                 Optional. Separate multiple URLs with commas.
               </p>
             </div>
