@@ -33,6 +33,39 @@ Run `npm test`, `npm run lint`, and `npm run build` before committing.
 stripping (Node 22.6+; CI uses Node 24), without another test dependency. These
 are pure form tests, not browser or live-backend tests.
 
+## End-to-end tests (Playwright)
+
+Specs live in `e2e/` and cover core navigation and signed-out protected-route
+redirects. They stub the Supabase jobs function and run signed out, so no live
+Supabase credentials are needed. Any browser console or page error fails a test.
+
+```bash
+# One-time: download the Chromium build Playwright uses
+npx playwright install chromium
+
+# Run all specs (starts `npm run dev` on port 3000, or reuses a running one)
+npm run test:e2e
+
+# Interactive UI mode
+npm run test:e2e:ui
+
+# Run against a deployed site instead of a local server
+PLAYWRIGHT_BASE_URL=https://your-deployment.example.com npm run test:e2e
+```
+
+Locally, traces are kept only for failing tests, in `test-results/`. In CI
+(`CI=true`) every test records a trace and an HTML report is written to
+`playwright-report/`; the Frontend CI workflow uploads both as the
+`playwright-traces` artifact. To inspect one:
+
+```bash
+# A trace from a local run or an unzipped CI artifact
+npx playwright show-trace test-results/<test-folder>/trace.zip
+
+# The HTML report (links to each test's trace)
+npx playwright show-report
+```
+
 Shared profile form state, options, and validation live in
 `lib/careerProfileForm.ts`. Resume response contracts and client operations live
 in `lib/resume.ts`. Route files own their UI state and rendering.
