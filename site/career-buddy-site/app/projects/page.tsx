@@ -58,13 +58,19 @@ export default function ProjectsPage() {
         </div>
 
         {isLoading && (
-          <div className="rounded-2xl border border-line bg-card p-8 text-sm text-muted">
+          <div
+            role="status"
+            className="rounded-2xl border border-line bg-card p-8 text-sm text-muted"
+          >
             Loading projects...
           </div>
         )}
 
         {!isLoading && errorMessage && (
-          <div className="rounded-2xl border border-danger-line bg-danger-soft p-6 text-sm text-danger">
+          <div
+            role="alert"
+            className="rounded-2xl border border-danger-line bg-danger-soft p-6 text-sm text-danger"
+          >
             {errorMessage}
           </div>
         )}

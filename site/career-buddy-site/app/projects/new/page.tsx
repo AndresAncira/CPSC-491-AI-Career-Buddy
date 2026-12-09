@@ -198,13 +198,19 @@ export default function AddProjectPage() {
             </div>
 
             {errorMessage && (
-              <p className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">
+              <p
+                role="alert"
+                className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger"
+              >
                 {errorMessage}
               </p>
             )}
 
             {successMessage && (
-              <p className="rounded-lg bg-success-soft px-4 py-3 text-sm text-success">
+              <p
+                role="status"
+                className="rounded-lg bg-success-soft px-4 py-3 text-sm text-success"
+              >
                 {successMessage}{" "}
                 <Link href="/projects" className="font-medium underline">
                   View portfolio

@@ -79,3 +79,29 @@ describe("AddProjectPage navigation back to portfolio", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("AddProjectPage status messages", () => {
+  it("announces a created project as a status message", async () => {
+    createProject.mockResolvedValue({ title: "CareerLM Demo Project" });
+    render(<AddProjectPage />);
+
+    fillAndSubmit();
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      'Project "CareerLM Demo Project" was created successfully.',
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("announces a failed create as an alert", async () => {
+    createProject.mockRejectedValue(new Error("Title is required."));
+    render(<AddProjectPage />);
+
+    fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Title is required.",
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});

@@ -66,3 +66,21 @@ describe("ProjectsPage add project action", () => {
     );
   });
 });
+
+describe("ProjectsPage status messages", () => {
+  it("announces loading as a status message", () => {
+    getProjects.mockReturnValue(new Promise(() => {}));
+    render(<ProjectsPage />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading projects...");
+  });
+
+  it("announces a loading failure as an alert", async () => {
+    getProjects.mockRejectedValue(new Error("Unable to retrieve projects."));
+    render(<ProjectsPage />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unable to retrieve projects.",
+    );
+  });
+});
