@@ -6,9 +6,11 @@ import type { CareerProfileStore } from "../_shared/jobs/profile.ts";
 import type { Job, JobStore } from "../_shared/jobs/repository.ts";
 import { createJobsHandler } from "./handler.ts";
 
+const frontendJobId = "d3e00000-0000-4000-8000-000000000001";
+
 const jobs: Job[] = [
   {
-    id: "frontend",
+    id: frontendJobId,
     title: "Frontend Engineer",
     description: "Build accessible web experiences.",
     category: "Engineering",
@@ -17,7 +19,7 @@ const jobs: Job[] = [
     updated_at: "now",
   },
   {
-    id: "analyst",
+    id: "d3e00000-0000-4000-8000-000000000004",
     title: "Data Analyst",
     description: "Turn data into recommendations.",
     category: "Data",
@@ -81,13 +83,13 @@ Deno.test("filters jobs by category", async () => {
   ).json();
 
   strictEqual(body.data.length, 1);
-  strictEqual(body.data[0].id, "frontend");
+  strictEqual(body.data[0].id, frontendJobId);
 });
 
 Deno.test("adds match data for a signed-in user with a profile", async () => {
   const handler = fakeDeps(["React"]);
   const body = await (
-    await handler(new Request("http://localhost/jobs/frontend"))
+    await handler(new Request(`http://localhost/jobs/${frontendJobId}`))
   ).json();
 
   strictEqual(body.meta.matching.status, "available");
@@ -117,11 +119,32 @@ Deno.test(
 
 Deno.test("returns 404 for an unknown job", async () => {
   const handler = fakeDeps(["React"]);
-  const res = await handler(new Request("http://localhost/jobs/missing"));
+  const res = await handler(
+    new Request("http://localhost/jobs/cccccccc-cccc-4ccc-8ccc-cccccccccccc"),
+  );
   const body = await res.json();
 
   strictEqual(res.status, 404);
   strictEqual(body.error.code, "RESOURCE_NOT_FOUND");
+});
+
+Deno.test("rejects a malformed job ID before opening the database", async () => {
+  const unexpectedCall = () => {
+    throw new Error("Malformed job IDs must not reach auth or the database.");
+  };
+  const handler = createJobsHandler({
+    authenticate: unexpectedCall,
+    publicDb: unexpectedCall,
+    jobs: unexpectedCall,
+    profiles: unexpectedCall,
+  });
+  const res = await handler(
+    new Request("http://localhost/jobs/does-not-exist"),
+  );
+  const body = await res.json();
+
+  strictEqual(res.status, 400);
+  strictEqual(body.error.code, "VALIDATION_ERROR");
 });
 
 Deno.test("validates pagination params", async () => {
