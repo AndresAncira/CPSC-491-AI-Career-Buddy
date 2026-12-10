@@ -23,3 +23,12 @@ test("navigates from home to sign in and sign up", async ({ page }) => {
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
 });
+
+test("opens the jobs listing directly", async ({ page }) => {
+  const response = await page.goto("/jobs");
+
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Browse jobs" })).toBeVisible();
+  await expect(page.getByLabel("Filter by category")).toBeVisible();
+  await expect(page.getByText("No roles found in this category.")).toBeVisible();
+});
