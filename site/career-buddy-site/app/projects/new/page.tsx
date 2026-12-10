@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
+import PageHeader from "../../../components/ui/PageHeader";
 import { createProject, type ProjectStatus } from "../../../lib/projects";
 
 export default function AddProjectPage() {
@@ -64,172 +65,168 @@ export default function AddProjectPage() {
   }
 
   return (
-    <div className="flex min-h-screen justify-center bg-background px-6 py-16">
-      <main className="w-full max-w-2xl">
-        <Link
-          href="/projects"
-          className="mb-4 inline-block text-sm font-medium text-accent underline"
+    <main className="mx-auto w-full max-w-6xl px-6 py-12">
+      <Link
+        href="/projects"
+        className="mb-4 inline-block text-sm font-medium text-accent underline"
+      >
+        Back to portfolio
+      </Link>
+
+      <PageHeader
+        eyebrow="Portfolio"
+        title="Add Project"
+        description="Add a portfolio project and the skills you demonstrated."
+      />
+
+      <div className="max-w-2xl rounded-2xl border border-line bg-card p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-6"
         >
-          Back to portfolio
-        </Link>
-
-        <div className="rounded-2xl border border-line bg-card p-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Add Project
-          </h1>
-
-          <p className="mt-2 text-sm text-muted">
-            Add a portfolio project and the skills you demonstrated.
-          </p>
-
-          <form
-            onSubmit={handleSubmit}
-            className="mt-8 flex flex-col gap-6"
-          >
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="title"
-                className="text-sm font-medium text-foreground"
-              >
-                Project title
-              </label>
-
-              <input
-                id="title"
-                type="text"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                minLength={3}
-                maxLength={100}
-                required
-                className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
-                placeholder="AI Career Coach"
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="description"
-                className="text-sm font-medium text-foreground"
-              >
-                Description
-              </label>
-
-              <textarea
-                id="description"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                required
-                rows={5}
-                className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
-                placeholder="Describe what you built and what the project does."
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="skills"
-                className="text-sm font-medium text-foreground"
-              >
-                Skills demonstrated
-              </label>
-
-              <input
-                id="skills"
-                type="text"
-                value={skills}
-                onChange={(event) => setSkills(event.target.value)}
-                required
-                aria-describedby="skills-hint"
-                className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
-                placeholder="TypeScript, React, PostgreSQL"
-              />
-
-              <p id="skills-hint" className="text-xs text-muted">
-                Separate skills with commas.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="urls"
-                className="text-sm font-medium text-foreground"
-              >
-                Project URLs
-              </label>
-
-              <input
-                id="urls"
-                type="text"
-                value={urls}
-                onChange={(event) => setUrls(event.target.value)}
-                aria-describedby="urls-hint"
-                className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
-                placeholder="https://github.com/..., https://example.com"
-              />
-
-              <p id="urls-hint" className="text-xs text-muted">
-                Optional. Separate multiple URLs with commas.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="status"
-                className="text-sm font-medium text-foreground"
-              >
-                Status
-              </label>
-
-              <select
-                id="status"
-                value={status}
-                onChange={(event) =>
-                  setStatus(
-                    event.target.value as ProjectStatus,
-                  )}
-                className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
-              >
-                <option value="in_progress">
-                  In progress
-                </option>
-                <option value="completed">
-                  Completed
-                </option>
-              </select>
-            </div>
-
-            {errorMessage && (
-              <p
-                role="alert"
-                className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger"
-              >
-                {errorMessage}
-              </p>
-            )}
-
-            {successMessage && (
-              <p
-                role="status"
-                className="rounded-lg bg-success-soft px-4 py-3 text-sm text-success"
-              >
-                {successMessage}{" "}
-                <Link href="/projects" className="font-medium underline">
-                  View portfolio
-                </Link>
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="title"
+              className="text-sm font-medium text-foreground"
             >
-              {isSubmitting ? "Creating project..." : "Add project"}
-            </button>
-          </form>
-        </div>
-      </main>
-    </div>
+              Project title
+            </label>
+
+            <input
+              id="title"
+              type="text"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              minLength={3}
+              maxLength={100}
+              required
+              className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
+              placeholder="AI Career Coach"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="description"
+              className="text-sm font-medium text-foreground"
+            >
+              Description
+            </label>
+
+            <textarea
+              id="description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              required
+              rows={5}
+              className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
+              placeholder="Describe what you built and what the project does."
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="skills"
+              className="text-sm font-medium text-foreground"
+            >
+              Skills demonstrated
+            </label>
+
+            <input
+              id="skills"
+              type="text"
+              value={skills}
+              onChange={(event) => setSkills(event.target.value)}
+              required
+              aria-describedby="skills-hint"
+              className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
+              placeholder="TypeScript, React, PostgreSQL"
+            />
+
+            <p id="skills-hint" className="text-xs text-muted">
+              Separate skills with commas.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="urls"
+              className="text-sm font-medium text-foreground"
+            >
+              Project URLs
+            </label>
+
+            <input
+              id="urls"
+              type="text"
+              value={urls}
+              onChange={(event) => setUrls(event.target.value)}
+              aria-describedby="urls-hint"
+              className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
+              placeholder="https://github.com/..., https://example.com"
+            />
+
+            <p id="urls-hint" className="text-xs text-muted">
+              Optional. Separate multiple URLs with commas.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="status"
+              className="text-sm font-medium text-foreground"
+            >
+              Status
+            </label>
+
+            <select
+              id="status"
+              value={status}
+              onChange={(event) =>
+                setStatus(
+                  event.target.value as ProjectStatus,
+                )}
+              className="rounded-lg border border-line bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
+            >
+              <option value="in_progress">
+                In progress
+              </option>
+              <option value="completed">
+                Completed
+              </option>
+            </select>
+          </div>
+
+          {errorMessage && (
+            <p
+              role="alert"
+              className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger"
+            >
+              {errorMessage}
+            </p>
+          )}
+
+          {successMessage && (
+            <p
+              role="status"
+              className="rounded-lg bg-success-soft px-4 py-3 text-sm text-success"
+            >
+              {successMessage}{" "}
+              <Link href="/projects" className="font-medium underline">
+                View portfolio
+              </Link>
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSubmitting ? "Creating project..." : "Add project"}
+          </button>
+        </form>
+      </div>
+    </main>
   );
 }
