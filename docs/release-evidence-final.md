@@ -42,9 +42,9 @@ the Edge Function health checks, and the frontend smoke check (URL + HTTP 200).
 
 | Item                     | Link | Result |
 | ------------------------ | ---- | ------ |
-| Playwright run           | TBD  | TBD    |
-| Trace / report artifact  | TBD  | TBD    |
-| Tests passed / total     | TBD  |        |
+| Playwright run           | [PR #3 Frontend CI](https://github.com/P4TOO/CPSC-491-AI-Career-Buddy/actions/runs/48243028548) | Passed. The E2E and artifact upload steps both succeeded. |
+| Trace / report artifact  | [playwright-traces](https://github.com/P4TOO/CPSC-491-AI-Career-Buddy/actions/runs/48243028548/artifacts/16255936904) | Downloaded and verified the HTML report and six `trace.zip` files. |
+| Tests passed / total     | [Frontend job](https://github.com/P4TOO/CPSC-491-AI-Career-Buddy/actions/runs/48243028548/job/148094538968) | 6/6 Playwright tests passed. |
 
 ## Smoke verification (C40CS-57, C40CS-63)
 
