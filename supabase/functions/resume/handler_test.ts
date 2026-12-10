@@ -55,6 +55,7 @@ function fakeDeps(signedInAs: string | null) {
     },
 
     targetRole: () => Promise.resolve("Backend Engineer"),
+    rateLimit: () => Promise.resolve(),
   });
 
   return {
@@ -463,6 +464,7 @@ function handlerWith(overrides: Partial<ResumeDeps>) {
         missing_skills: [],
         suggestions: [],
       }),
+    rateLimit: () => Promise.resolve(),
     ...overrides,
   });
 }
@@ -772,4 +774,217 @@ Deno.test("5 MB + 1 byte PDF with a real Content-Length is rejected", async () =
   const json = await res.json();
   strictEqual(res.status, 400);
   strictEqual(json.error.message, "File is too large.");
+});
+
+// Rate Limiting - C40CS-79
+
+Deno.test("rate-limited feedback returns 429 without calling the LLM", async () => {
+  let feedbackCalls = 0;
+
+  const handler = handlerWith({
+    rateLimit: () =>
+      Promise.reject(
+        new HttpError(
+          429,
+          "RATE_LIMIT_EXCEEDED",
+          "Too many AI feedback requests.",
+        ),
+      ),
+
+    feedback: () => {
+      feedbackCalls++;
+
+      return Promise.resolve({
+        strengths: [],
+        weaknesses: [],
+        missing_skills: [],
+        suggestions: [],
+      });
+    },
+  });
+
+  const res = await askFeedback(handler, {
+    text: "Python developer",
+  });
+
+  const body = await res.json();
+
+  strictEqual(res.status, 429);
+  strictEqual(body.error.code, "RATE_LIMIT_EXCEEDED");
+  strictEqual(feedbackCalls, 0);
+});
+
+Deno.test("six sequential feedback requests allow only five LLM calls", async () => {
+  let requestCount = 0;
+  let feedbackCalls = 0;
+
+  const handler = handlerWith({
+    rateLimit: () => {
+      if (requestCount >= 5) {
+        return Promise.reject(
+          new HttpError(
+            429,
+            "RATE_LIMIT_EXCEEDED",
+            "Too many AI feedback requests.",
+          ),
+        );
+      }
+
+      requestCount++;
+      return Promise.resolve();
+    },
+
+    feedback: () => {
+      feedbackCalls++;
+
+      return Promise.resolve({
+        strengths: [],
+        weaknesses: [],
+        missing_skills: [],
+        suggestions: [],
+      });
+    },
+  });
+
+  for (let i = 0; i < 6; i++) {
+    const res = await askFeedback(handler, {
+      text: "Python developer",
+    });
+
+    strictEqual(res.status, i < 5 ? 200 : 429);
+    await res.body?.cancel();
+  }
+
+  strictEqual(requestCount, 5);
+  strictEqual(feedbackCalls, 5);
+});
+
+Deno.test("100 parallel feedback requests allow only five LLM calls", async () => {
+  let requestCount = 0;
+  let feedbackCalls = 0;
+
+  const handler = handlerWith({
+    rateLimit: () => {
+      if (requestCount >= 5) {
+        return Promise.reject(
+          new HttpError(
+            429,
+            "RATE_LIMIT_EXCEEDED",
+            "Too many AI feedback requests.",
+          ),
+        );
+      }
+
+      requestCount++;
+      return Promise.resolve();
+    },
+
+    feedback: () => {
+      feedbackCalls++;
+
+      return Promise.resolve({
+        strengths: [],
+        weaknesses: [],
+        missing_skills: [],
+        suggestions: [],
+      });
+    },
+  });
+
+  const responses = await Promise.all(
+    Array.from({ length: 100 }, () =>
+      askFeedback(handler, {
+        text: "Python developer",
+      })),
+  );
+
+  const accepted = responses.filter((res) => res.status === 200);
+  const rejected = responses.filter((res) => res.status === 429);
+
+  strictEqual(accepted.length, 5);
+  strictEqual(rejected.length, 95);
+  strictEqual(requestCount, 5);
+  strictEqual(feedbackCalls, 5);
+
+  await Promise.all(
+    responses.map((res) => res.body?.cancel()),
+  );
+});
+
+Deno.test("rate limiter failure prevents LLM invocation", async () => {
+  let feedbackCalls = 0;
+
+  const handler = handlerWith({
+    rateLimit: () =>
+      Promise.reject(
+        new HttpError(
+          503,
+          "RATE_LIMIT_UNAVAILABLE",
+          "AI feedback is temporarily unavailable.",
+        ),
+      ),
+
+    feedback: () => {
+      feedbackCalls++;
+
+      return Promise.resolve({
+        strengths: [],
+        weaknesses: [],
+        missing_skills: [],
+        suggestions: [],
+      });
+    },
+  });
+
+  const res = await askFeedback(handler, {
+    text: "Python developer",
+  });
+
+  const body = await res.json();
+
+  strictEqual(res.status, 503);
+  strictEqual(body.error.code, "RATE_LIMIT_UNAVAILABLE");
+  strictEqual(feedbackCalls, 0);
+});
+
+Deno.test("unauthenticated feedback does not consume a rate limit slot", async () => {
+  let rateLimitCalls = 0;
+
+  const handler = handlerWith({
+    authenticate: () => Promise.resolve(null),
+
+    rateLimit: () => {
+      rateLimitCalls++;
+      return Promise.resolve();
+    },
+  });
+
+  const res = await askFeedback(handler, {
+    text: "Python developer",
+  });
+
+  strictEqual(res.status, 401);
+  strictEqual(rateLimitCalls, 0);
+
+  await res.body?.cancel();
+});
+
+Deno.test("invalid feedback input does not consume a rate limit slot", async () => {
+  let rateLimitCalls = 0;
+
+  const handler = handlerWith({
+    rateLimit: () => {
+      rateLimitCalls++;
+      return Promise.resolve();
+    },
+  });
+
+  const res = await askFeedback(handler, {
+    text: "",
+  });
+
+  strictEqual(res.status, 400);
+  strictEqual(rateLimitCalls, 0);
+
+  await res.body?.cancel();
 });

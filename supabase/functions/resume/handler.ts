@@ -6,6 +6,7 @@
 import { type AuthContext, authenticate } from "../_shared/auth.ts";
 import { fail, HttpError, ok, preflight } from "../_shared/http.ts";
 import { extractResumeText } from "../_shared/resume/extract.ts";
+import { reserveFeedbackRequest } from "../_shared/resume/rate_limit.ts";
 import {
   generateFeedback,
   llmConfigFromEnv,
@@ -27,6 +28,7 @@ export interface ResumeDeps {
   store(auth: AuthContext): ResumeSkillStore;
   feedback?(text: string, targetRole: string | null): Promise<ResumeFeedback>;
   targetRole?(auth: AuthContext): Promise<string | null>;
+  rateLimit(auth: AuthContext): Promise<void>;
 }
 
 // Target Role - From the user's Career Profile, null when there is none
@@ -47,6 +49,7 @@ const defaultDeps: ResumeDeps = {
   feedback: (text, targetRole) =>
     generateFeedback(text, targetRole, llmConfigFromEnv()),
   targetRole: careerProfileTargetRole,
+  rateLimit: reserveFeedbackRequest,
 };
 
 const MAX_FEEDBACK_TEXT = 50_000;
@@ -169,6 +172,8 @@ async function feedback(req: Request, deps: ResumeDeps): Promise<Response> {
       },
     ]);
   }
+  // Enforce per-user AI feedback rate limit (C40CS-79)
+  await deps.rateLimit(auth);
   const targetRole = givenRole ||
     (await deps.targetRole?.(auth).catch(() => null)) || null;
 
