@@ -11,13 +11,14 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+// requiresAuth: the page is wrapped in ProtectedRoute and sends signed-out users to sign-in.
 const navigation = [
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "Profile", href: "/profile" },
-  { label: "Resume", href: "/resume" },
-  { label: "Jobs", href: "/" },
-  { label: "Portfolio", href: "/projects" },
-  { label: "Roadmap", href: "/roadmap" },
+  { label: "Dashboard", href: "/dashboard", requiresAuth: true },
+  { label: "Profile", href: "/profile", requiresAuth: true },
+  { label: "Resume", href: "/resume", requiresAuth: false },
+  { label: "Jobs", href: "/", requiresAuth: false },
+  { label: "Portfolio", href: "/projects", requiresAuth: true },
+  { label: "Roadmap", href: "/roadmap", requiresAuth: true },
 ];
 
 function isCurrentSection(pathname: string, href: string): boolean {
@@ -73,6 +74,12 @@ export default function AppShell({ children }: AppShellProps) {
     }
   }, []);
 
+  // Until we know, show everything so signed-in users don't see links pop in.
+  const visibleNavigation =
+    authReady && !signedIn
+      ? navigation.filter((item) => !item.requiresAuth)
+      : navigation;
+
   async function handleSignOut() {
     try {
       await getSupabaseClient().auth.signOut();
@@ -125,7 +132,7 @@ export default function AppShell({ children }: AppShellProps) {
               aria-label="Main navigation"
               className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
             >
-              {navigation.map((item) => {
+              {visibleNavigation.map((item) => {
                 const current = isCurrentSection(pathname, item.href);
 
                 return (
