@@ -11,13 +11,14 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+// requiresAuth: the page is wrapped in ProtectedRoute and sends signed-out users to sign-in.
 const navigation = [
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "Profile", href: "/profile" },
-  { label: "Resume", href: "/resume" },
-  { label: "Jobs", href: "/" },
-  { label: "Portfolio", href: "/projects" },
-  { label: "Roadmap", href: "/roadmap" },
+  { label: "Dashboard", href: "/dashboard", requiresAuth: true },
+  { label: "Profile", href: "/profile", requiresAuth: true },
+  { label: "Resume", href: "/resume", requiresAuth: false },
+  { label: "Jobs", href: "/", requiresAuth: false },
+  { label: "Portfolio", href: "/projects", requiresAuth: true },
+  { label: "Roadmap", href: "/roadmap", requiresAuth: true },
 ];
 
 function isCurrentSection(pathname: string, href: string): boolean {
@@ -73,6 +74,12 @@ export default function AppShell({ children }: AppShellProps) {
     }
   }, []);
 
+  // Until we know, show everything so signed-in users don't see links pop in.
+  const visibleNavigation =
+    authReady && !signedIn
+      ? navigation.filter((item) => !item.requiresAuth)
+      : navigation;
+
   async function handleSignOut() {
     try {
       await getSupabaseClient().auth.signOut();
@@ -85,6 +92,13 @@ export default function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-screen">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+      >
+        Skip to main content
+      </a>
+
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center justify-between gap-4">
@@ -118,7 +132,7 @@ export default function AppShell({ children }: AppShellProps) {
               aria-label="Main navigation"
               className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
             >
-              {navigation.map((item) => {
+              {visibleNavigation.map((item) => {
                 const current = isCurrentSection(pathname, item.href);
 
                 return (
@@ -158,7 +172,10 @@ export default function AppShell({ children }: AppShellProps) {
         </div>
       </header>
 
-      {children}
+      {/* Not a <main>: each page renders its own. tabIndex lets the skip link move focus here. */}
+      <div id="main-content" tabIndex={-1} className="outline-none">
+        {children}
+      </div>
     </div>
   );
 }

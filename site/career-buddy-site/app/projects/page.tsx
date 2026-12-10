@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import Button from "../../components/ui/Button";
+import PageHeader from "../../components/ui/PageHeader";
 import StateMessage from "../../components/ui/StateMessage";
 import { getProjects, type Project } from "../../lib/projects";
 
@@ -39,127 +40,120 @@ export default function ProjectsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background px-6 py-16">
-      <main className="mx-auto w-full max-w-4xl">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-              Portfolio Projects
-            </h1>
-
-            <p className="mt-2 text-sm text-muted">
-              Review the projects saved to your portfolio.
-            </p>
-          </div>
-
+    <main className="mx-auto w-full max-w-6xl px-6 py-12">
+      <PageHeader
+        eyebrow="Portfolio"
+        title="Portfolio Projects"
+        description="Review the projects saved to your portfolio."
+        actions={
           <Button href="/projects/new" className="w-fit">
             Add project
           </Button>
+        }
+      />
+
+      {isLoading && (
+        <div
+          role="status"
+          className="rounded-2xl border border-line bg-card p-8 text-sm text-muted"
+        >
+          Loading projects...
         </div>
+      )}
 
-        {isLoading && (
-          <div
-            role="status"
-            className="rounded-2xl border border-line bg-card p-8 text-sm text-muted"
-          >
-            Loading projects...
-          </div>
-        )}
+      {!isLoading && errorMessage && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-danger-line bg-danger-soft p-6 text-sm text-danger"
+        >
+          {errorMessage}
+        </div>
+      )}
 
-        {!isLoading && errorMessage && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-danger-line bg-danger-soft p-6 text-sm text-danger"
-          >
-            {errorMessage}
-          </div>
-        )}
+      {!isLoading &&
+        !errorMessage &&
+        projects.length === 0 && (
+        <StateMessage
+          title="No projects yet"
+          description="Add a project to show the skills you've used in your work."
+          action={
+            <Button href="/projects/new" variant="secondary">
+              Add your first project
+            </Button>
+          }
+        />
+      )}
 
-        {!isLoading &&
-          !errorMessage &&
-          projects.length === 0 && (
-          <StateMessage
-            title="No projects yet"
-            description="Add a project to show the skills you've used in your work."
-            action={
-              <Button href="/projects/new" variant="secondary">
-                Add your first project
-              </Button>
-            }
-          />
-        )}
+      {!isLoading &&
+        !errorMessage &&
+        projects.length > 0 && (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project) => (
+            <article
+              key={project.id}
+              className="rounded-2xl border border-line bg-card p-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <h2 className="text-xl font-semibold text-foreground">
+                  {project.title}
+                </h2>
 
-        {!isLoading &&
-          !errorMessage &&
-          projects.length > 0 && (
-          <div className="grid gap-6 md:grid-cols-2">
-            {projects.map((project) => (
-              <article
-                key={project.id}
-                className="rounded-2xl border border-line bg-card p-6"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="text-xl font-semibold text-foreground">
-                    {project.title}
-                  </h2>
+                <span className="shrink-0 rounded-full bg-background px-3 py-1 text-xs font-medium text-muted">
+                  {formatStatus(project.status)}
+                </span>
+              </div>
 
-                  <span className="shrink-0 rounded-full bg-background px-3 py-1 text-xs font-medium text-muted">
-                    {formatStatus(project.status)}
-                  </span>
+              <p className="mt-4 text-sm leading-6 text-muted">
+                {project.description}
+              </p>
+
+              <div className="mt-5">
+                <h3 className="text-sm font-medium text-foreground">
+                  Skills
+                </h3>
+
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {project.skills_demonstrated.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full bg-accent-soft px-3 py-1 text-xs text-accent"
+                    >
+                      {skill}
+                    </span>
+                  ))}
                 </div>
+              </div>
 
-                <p className="mt-4 text-sm leading-6 text-muted">
-                  {project.description}
-                </p>
-
+              {project.project_urls.length > 0 && (
                 <div className="mt-5">
                   <h3 className="text-sm font-medium text-foreground">
-                    Skills
+                    Links
                   </h3>
 
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {project.skills_demonstrated.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full bg-accent-soft px-3 py-1 text-xs text-accent"
-                      >
-                        {skill}
-                      </span>
+                  <ul className="mt-2 flex flex-col gap-1">
+                    {project.project_urls.map((url) => (
+                      <li key={url}>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="break-all text-sm text-accent underline"
+                        >
+                          {url}
+                        </a>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
+              )}
 
-                {project.project_urls.length > 0 && (
-                  <div className="mt-5">
-                    <h3 className="text-sm font-medium text-foreground">
-                      Links
-                    </h3>
-
-                    <ul className="mt-2 flex flex-col gap-1">
-                      {project.project_urls.map((url) => (
-                        <li key={url}>
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="break-all text-sm text-accent underline"
-                          >
-                            {url}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <p className="mt-6 text-xs text-muted">
-                  Updated {formatDate(project.updated_at)}
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+              <p className="mt-6 text-xs text-muted">
+                Updated {formatDate(project.updated_at)}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
+    </main>
   );
 }
