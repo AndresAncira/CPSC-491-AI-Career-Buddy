@@ -85,6 +85,13 @@ export default function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-screen">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+      >
+        Skip to main content
+      </a>
+
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center justify-between gap-4">
@@ -158,7 +165,10 @@ export default function AppShell({ children }: AppShellProps) {
         </div>
       </header>
 
-      {children}
+      {/* Not a <main>: each page renders its own. tabIndex lets the skip link move focus here. */}
+      <div id="main-content" tabIndex={-1} className="outline-none">
+        {children}
+      </div>
     </div>
   );
 }
