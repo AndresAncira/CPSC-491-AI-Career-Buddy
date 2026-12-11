@@ -64,6 +64,8 @@ const FRIENDLY_CODES = new Set([
   "AI_UNAVAILABLE",
   "AI_TIMEOUT",
   "AI_INVALID_RESPONSE",
+  "RATE_LIMIT_EXCEEDED",
+  "RATE_LIMIT_UNAVAILABLE",
 ]);
 
 async function toRequestError(error: unknown): Promise<ResumeRequestError> {
