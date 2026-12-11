@@ -988,3 +988,172 @@ Deno.test("invalid feedback input does not consume a rate limit slot", async () 
 
   await res.body?.cancel();
 });
+
+// C40CS-54: Resume parsing edge cases
+
+Deno.test("password-protected PDF is rejected without saving skills", async () => {
+  const { handler, rows } = fakeDeps("user-a");
+
+  const res = await upload(
+    handler,
+    "password_protected_resume.pdf",
+  );
+
+  const body = await res.json();
+
+  strictEqual(res.status, 422);
+  strictEqual(body.error.code, "UNSUPPORTED_FILE_TYPE");
+  strictEqual(rows.size, 0);
+});
+
+Deno.test("500-page PDF extracts text and skills from first and last pages", async () => {
+  const { handler, rows } = fakeDeps("user-a");
+
+  const res = await upload(handler, "many_pages_resume.pdf");
+  const body = await res.json();
+
+  strictEqual(res.status, 200);
+
+  strictEqual(
+    body.data.text.includes("First page marker: Python"),
+    true,
+  );
+
+  strictEqual(
+    body.data.text.includes("Final page marker: Kubernetes"),
+    true,
+  );
+
+  strictEqual(
+    body.data.skills.some(
+      (s: { key: string }) => s.key === "python",
+    ),
+    true,
+  );
+
+  strictEqual(
+    body.data.skills.some(
+      (s: { key: string }) => s.key === "kubernetes",
+    ),
+    true,
+  );
+
+  strictEqual(
+    rows.get("user-a")?.filename,
+    "many_pages_resume.pdf",
+  );
+});
+
+for (
+  const filename of [
+    "non_english_resume.pdf",
+    "non_english_resume.docx",
+  ]
+) {
+  Deno.test(`non-English resume preserves Unicode text: ${filename}`, async () => {
+    const { handler, rows } = fakeDeps("user-a");
+
+    const res = await upload(handler, filename);
+    const body = await res.json();
+
+    strictEqual(res.status, 200);
+
+    for (
+      const text of [
+        "José García",
+        "Educación",
+        "análisis",
+        "Español",
+      ]
+    ) {
+      strictEqual(body.data.text.includes(text), true);
+    }
+
+    for (const skill of ["python", "javascript", "sql"]) {
+      strictEqual(
+        body.data.skills.some(
+          (s: { key: string }) => s.key === skill,
+        ),
+        true,
+      );
+    }
+
+    strictEqual(rows.get("user-a")?.filename, filename);
+  });
+}
+
+for (
+  const filename of [
+    "embedded_object_resume.docx",
+    "macro_resume.docx",
+  ]
+) {
+  Deno.test(`DOCX with additional package content parses safely: ${filename}`, async () => {
+    const { handler, rows } = fakeDeps("user-a");
+
+    const res = await upload(handler, filename);
+    const body = await res.json();
+
+    strictEqual(res.status, 200);
+
+    strictEqual(
+      body.data.text.includes("Technical skills: Python, JavaScript, SQL"),
+      true,
+    );
+
+    strictEqual(
+      body.data.text.includes("Final text marker: Software development"),
+      true,
+    );
+
+    for (const skill of ["python", "javascript", "sql"]) {
+      strictEqual(
+        body.data.skills.some(
+          (s: { key: string }) => s.key === skill,
+        ),
+        true,
+      );
+    }
+
+    strictEqual(
+      body.data.text.includes("INERT_TEST_PLACEHOLDER"),
+      false,
+    );
+
+    strictEqual(rows.get("user-a")?.filename, filename);
+  });
+}
+
+Deno.test("macro-enabled DOCM extension is rejected", async () => {
+  const { handler, rows } = fakeDeps("user-a");
+
+  const res = await upload(
+    handler,
+    "macro_resume.docm",
+    await fixture("macro_resume.docx"),
+  );
+
+  const body = await res.json();
+
+  strictEqual(res.status, 400);
+  strictEqual(body.error.code, "VALIDATION_ERROR");
+  strictEqual(rows.size, 0);
+});
+
+for (const filename of ["empty.pdf", "empty.docx"]) {
+  Deno.test(`zero-byte resume is rejected: ${filename}`, async () => {
+    const { handler, rows } = fakeDeps("user-a");
+
+    const res = await upload(
+      handler,
+      filename,
+      new Uint8Array(0),
+    );
+
+    const body = await res.json();
+
+    strictEqual(res.status, 422);
+    strictEqual(body.error.code, "UNSUPPORTED_FILE_TYPE");
+    strictEqual(rows.size, 0);
+  });
+}
