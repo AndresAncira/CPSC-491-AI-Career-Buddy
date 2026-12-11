@@ -103,7 +103,10 @@ jobs:
           version: 2.117.0
 
       - name: Start local Supabase
-        run: supabase start
+        run: |
+          sudo ss -ltnp | grep ':54322' || true
+          docker ps -a
+          supabase start --debug
 
       - name: Apply projects migration
         run: |
@@ -144,7 +147,10 @@ jobs:
           version: latest
 
       - name: Start local Supabase
-        run: supabase start
+        run: |
+          sudo ss -ltnp | grep ':54322' || true
+          docker ps -a
+          supabase start --debug
 
       - name: Run career_profiles RLS regression
         shell: bash

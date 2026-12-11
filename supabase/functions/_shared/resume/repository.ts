@@ -1,10 +1,7 @@
 /** Resume skill storage: one row per user, replaced on each upload. */
 import type { SupabaseClient } from "npm:@supabase/supabase-js@^2";
 
-import {
-  normalizeSkills,
-  type Skill,
-} from "../../../../api/src/utils/skills.ts";
+import { normalizeSkills, type Skill } from "../skills.ts";
 
 export interface ResumeSkills {
   filename: string;

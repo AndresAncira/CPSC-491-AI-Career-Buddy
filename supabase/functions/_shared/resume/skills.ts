@@ -1,8 +1,5 @@
 /** Resume skill extraction: finds known skills in text and normalizes them (C40CS-12). */
-import {
-  normalizeSkills,
-  type Skill,
-} from "../../../../api/src/utils/skills.ts";
+import { normalizeSkills, type Skill } from "../skills.ts";
 
 // Dictionary - Spellings to look for; aliases resolve through the shared contract
 const SKILL_SPELLINGS: string[] = [

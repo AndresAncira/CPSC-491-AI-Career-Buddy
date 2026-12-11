@@ -183,3 +183,6 @@ interface ApiErrorResponse {
 ```
 
 Edge Functions build these with the `ok(data)` / `fail(error)` helpers in `supabase/functions/_shared/http.ts`; Express controllers build them directly against `api/src/types/response.ts` and `error.ts`.
+
+## Roadmap (C40CS-40/44)
+Authenticated GET /roadmap returns null without profile, otherwise target, hasJobData, noGaps, milestones, completed and total. Each milestone has id (normalized skill key), title, description, relatedSkills (Skill[]), satisfied and status (not_started/in_progress/done). PATCH /roadmap accepts id and status; returns refreshed summary. Readiness can consume completed/total; satisfied indicates evidence rather than manual completion. Exact case-insensitive title match takes precedence over category match; required skills are unioned and sorted. Progress is scoped by user and normalized target. Existing profile/resume/completed project evidence overrides manual status on read. No matching job data is distinct from no gaps.
