@@ -46,6 +46,17 @@ the Edge Function health checks, and the frontend smoke check (URL + HTTP 200).
 | Trace / report artifact  | [playwright-traces](https://github.com/P4TOO/CPSC-491-AI-Career-Buddy/actions/runs/48243028548/artifacts/16255936904) | Downloaded and verified the HTML report and six `trace.zip` files. |
 | Tests passed / total     | [Frontend job](https://github.com/P4TOO/CPSC-491-AI-Career-Buddy/actions/runs/48243028548/job/148094538968) | 6/6 Playwright tests passed. |
 
+## Deployed Edge Function CORS (C40CS-78)
+
+Verified `OPTIONS` preflights on 2026-12-10 with the release smoke script. The allowed origin was `https://career-buddy-site.careerlm.workers.dev`. The unlisted origin was `https://evil.example`.
+
+| Edge Function | Allowed origin | Unlisted origin |
+| ------------- | -------------- | --------------- |
+| `resume` | HTTP 200, `Access-Control-Allow-Origin` matched, `Vary` included `Origin` | HTTP 403, no `Access-Control-Allow-Origin` |
+| `jobs` | HTTP 200, `Access-Control-Allow-Origin` matched, `Vary` included `Origin` | HTTP 403, no `Access-Control-Allow-Origin` |
+| `profile` | HTTP 200, `Access-Control-Allow-Origin` matched, `Vary` included `Origin` | HTTP 403, no `Access-Control-Allow-Origin` |
+| `projects` | HTTP 200, `Access-Control-Allow-Origin` matched, `Vary` included `Origin` | HTTP 403, no `Access-Control-Allow-Origin` |
+
 ## Smoke verification (C40CS-57, C40CS-63)
 
 Command:
