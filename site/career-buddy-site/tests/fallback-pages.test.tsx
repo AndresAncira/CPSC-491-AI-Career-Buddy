@@ -28,7 +28,7 @@ describe("NotFound page", () => {
     ).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: "Browse jobs" })).toHaveAttribute(
       "href",
-      "/",
+      "/jobs",
     );
   });
 });

@@ -23,6 +23,8 @@ export type JobMatchStatus = "signed_out" | "profile_missing" | "available";
 
 type JobWithMatch = Job & { match?: JobSkillMatch };
 
+const JOB_ID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export interface JobsDeps {
   authenticate(req: Request): Promise<AuthContext | null>;
   publicDb(): SupabaseClient;
@@ -161,6 +163,10 @@ export function createJobsHandler(deps: JobsDeps = defaultDeps) {
         path[0] === "health"
       ) {
         return health(req);
+      }
+
+      if (path.length === 1 && !JOB_ID_PATTERN.test(path[0])) {
+        throw new HttpError(400, "VALIDATION_ERROR", "Job ID must be a UUID.");
       }
 
       const auth = await deps.authenticate(req);

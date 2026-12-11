@@ -1,6 +1,6 @@
 # Demo jobs dataset
 
-`supabase/seed.sql` contains nine curated roles compatible with the existing jobs Edge Function and UI. No schema or frontend changes are required. The Supabase configuration already points to this seed file.
+The demo catalog contains nine curated roles compatible with the jobs Edge Function and UI. A data migration installs the catalog on an empty database. `supabase/seed.sql` can reload the same roles for demo and local development projects.
 
 ## Contents and provenance
 
@@ -12,11 +12,11 @@
 
 ## Load
 
-Apply the repository's database migrations first. For an existing **demo** Supabase project, run `supabase/seed.sql` in the Supabase SQL Editor. This executes a transaction and upserts only nine reserved UUIDs; it does not remove other jobs or touch user data. Rerunning replaces the seeded roles' descriptions and skill tags without duplicating rows.
+The deployment workflow applies `20261210000001_bootstrap_demo_jobs.sql` through `supabase db push`. It inserts the nine roles and their skill tags if the jobs table is empty. A database with jobs keeps its existing catalog.
+
+To refresh the roles in an existing **demo** Supabase project, apply migrations first and run `supabase/seed.sql` in the Supabase SQL Editor. The script updates only the nine reserved UUIDs and their skill tags. Rerunning it replaces those descriptions and tags without duplicating rows.
 
 For a disposable local database, `supabase db reset` from the repository root applies migrations and seeds automatically. **Reset destroys local database data**; do not use reset on a database you need to preserve.
-
-This is seed data, not a migration: `supabase db push` alone does not populate an existing hosted database. No hosted database is modified merely by adding these files.
 
 After loading, open the job listings. Existing environments with many other jobs may paginate these roles out of the first page; use a dedicated demo database rather than deleting unrelated records.
 
@@ -34,9 +34,9 @@ Scores are required-skill coverage, not hiring probabilities. Current matching u
 
 ## Verification
 
-The migrations CI workflow loads the seed twice and runs `supabase/tests/demo_jobs_seed_test.sql` after each load. Assertions cover the nine reserved roles, 44 skill relationships, visible demo/snapshot labels, source attribution, and the frontend skill-gap example.
+The migrations CI workflow verifies the nine roles after applying migrations with local seeding disabled. It also loads the seed twice and runs `supabase/tests/demo_jobs_seed_test.sql` after each load. Assertions cover the nine reserved roles, 44 skill relationships, visible demo/snapshot labels, source attribution, and the frontend skill-gap example.
 
-Local verification passed using an isolated PGlite PostgreSQL runtime: both seed executions passed the SQL assertions and preserved an unrelated role and skill. The jobs migration was applied with only the `pgcrypto` extension declaration omitted because PGlite lacks that extension (its built-in `gen_random_uuid` is available). The three existing Deno job-matching tests also passed. Full Supabase migration execution is covered by CI, not this local substitute. Hosted loading and browser verification remain manual steps.
+In isolated PostgreSQL 17 databases, the bootstrap and the local seed both passed those assertions on repeated runs. The bootstrap preserved an existing catalog and its skill relationships.
 
 After loading in SQL Editor:
 

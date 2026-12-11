@@ -13,7 +13,7 @@ export default function NotFound() {
         action={
           <div className="flex flex-wrap justify-center gap-3">
             <Button href="/dashboard">Go to dashboard</Button>
-            <Button href="/" variant="secondary">
+            <Button href="/jobs" variant="secondary">
               Browse jobs
             </Button>
           </div>
