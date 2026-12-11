@@ -8,7 +8,30 @@ export default function RoadmapPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function load() { setLoading(true); setError(""); try { setData(await getRoadmap()); } catch (e) { setError(String(e instanceof Error ? e.message : e)); } finally { setLoading(false); } }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+  let cancelled = false;
+
+  getRoadmap()
+    .then((result) => {
+      if (!cancelled) {
+        setData(result);
+      }
+    })
+    .catch((e) => {
+      if (!cancelled) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    })
+    .finally(() => {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    });
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
   async function update(id: string, status: Status) { setBusy(true); setError(""); try { setData(await getRoadmap({ id, status })); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } }
   return <main className="mx-auto w-full max-w-3xl space-y-5 px-6 py-12"><h1 className="text-2xl font-semibold">Your Roadmap</h1>
     {loading ? <p role="status">Loading roadmap…</p> : <>{error && <div role="alert">{error} <button onClick={() => void load()}>Retry</button> <Link href="/signin">Sign in</Link></div>}
