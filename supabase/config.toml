@@ -394,7 +394,7 @@ backend = "postgres"
 [experimental]
 # Configures Postgres storage engine to use OrioleDB (S3)
 orioledb_version = ""
-# Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
+# Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com 
 s3_host = "env(S3_HOST)"
 # Configures S3 bucket region, eg. us-east-1
 s3_region = "env(S3_REGION)"
@@ -442,3 +442,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/projects/deno.json"
 entrypoint = "./functions/projects/index.ts"
+
+[functions.roadmap]
+enabled = true
+verify_jwt = false
+import_map = "./functions/roadmap/deno.json"
+entrypoint = "./functions/roadmap/index.ts"
