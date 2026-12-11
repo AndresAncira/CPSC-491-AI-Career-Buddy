@@ -1,9 +1,5 @@
 import type { RequiredSkill } from "./repository.ts";
-import {
-  compareSkills,
-  normalizeSkills,
-  type Skill,
-} from "../skills.ts";
+import { compareSkills, normalizeSkills, type Skill } from "../skills.ts";
 
 export interface JobSkillMatchInput {
   requiredSkills: readonly RequiredSkill[];

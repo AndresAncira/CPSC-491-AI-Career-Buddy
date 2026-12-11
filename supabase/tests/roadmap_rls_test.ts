@@ -120,15 +120,50 @@ Deno.test("roadmap progress is private and persists", async () => {
   try {
     b = await adminCreateUser(userBEmail);
     const ta = await signIn(userAEmail), tb = await signIn(userBEmail);
-    const row = { user_id: a, target_career: "engineer", skill_key: "sql", status: "done" };
-    const insert = await fetch(profilesUrl, { method: "POST", headers: headersFor(ta), body: JSON.stringify(row) });
+    const row = {
+      user_id: a,
+      target_career: "engineer",
+      skill_key: "sql",
+      status: "done",
+    };
+    const insert = await fetch(profilesUrl, {
+      method: "POST",
+      headers: headersFor(ta),
+      body: JSON.stringify(row),
+    });
     assert(insert.ok, "Owner can insert");
-    const read = async (token: string) => await (await fetch(`${profilesUrl}?user_id=eq.${a}`, { headers: headersFor(token) })).json();
-    assertEquals((await read(await signIn(userAEmail)))[0].status, "done", "Persists across login");
+    const read = async (token: string) =>
+      await (await fetch(`${profilesUrl}?user_id=eq.${a}`, {
+        headers: headersFor(token),
+      })).json();
+    assertEquals(
+      (await read(await signIn(userAEmail)))[0].status,
+      "done",
+      "Persists across login",
+    );
     assertEquals((await read(tb)).length, 0, "Other user cannot read");
-    const attack = await fetch(profilesUrl, { method: "POST", headers: headersFor(tb), body: JSON.stringify({ ...row, skill_key: "python" }) });
-    assertEquals((await attack.json()).code, RLS_VIOLATION, "Other user cannot insert");
-    await fetch(`${profilesUrl}?user_id=eq.${a}`, { method: "PATCH", headers: headersFor(tb), body: JSON.stringify({ status: "not_started" }) });
-    assertEquals((await read(ta))[0].status, "done", "Other user cannot update");
-  } finally { await adminDeleteUser(a); if (b) await adminDeleteUser(b); }
+    const attack = await fetch(profilesUrl, {
+      method: "POST",
+      headers: headersFor(tb),
+      body: JSON.stringify({ ...row, skill_key: "python" }),
+    });
+    assertEquals(
+      (await attack.json()).code,
+      RLS_VIOLATION,
+      "Other user cannot insert",
+    );
+    await fetch(`${profilesUrl}?user_id=eq.${a}`, {
+      method: "PATCH",
+      headers: headersFor(tb),
+      body: JSON.stringify({ status: "not_started" }),
+    });
+    assertEquals(
+      (await read(ta))[0].status,
+      "done",
+      "Other user cannot update",
+    );
+  } finally {
+    await adminDeleteUser(a);
+    if (b) await adminDeleteUser(b);
+  }
 });
