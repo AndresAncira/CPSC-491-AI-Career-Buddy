@@ -2,7 +2,7 @@
  * validateCreateCareerProfile in api/src/utils/validation.ts; the Express copy
  * goes away with the Express API, so keep the two in sync until then.
  */
-import { normalizeSkills } from "../../../../api/src/utils/skills.ts";
+import { normalizeSkills } from "../skills.ts";
 import { type FieldError, HttpError } from "../http.ts";
 
 export type ExperienceLevel = "beginner" | "intermediate" | "advanced";

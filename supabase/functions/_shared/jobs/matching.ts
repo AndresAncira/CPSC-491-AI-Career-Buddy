@@ -3,7 +3,7 @@ import {
   compareSkills,
   normalizeSkills,
   type Skill,
-} from "../../../../api/src/utils/skills.ts";
+} from "../skills.ts";
 
 export interface JobSkillMatchInput {
   requiredSkills: readonly RequiredSkill[];

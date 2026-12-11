@@ -2,7 +2,7 @@
 import {
   normalizeSkills,
   type Skill,
-} from "../../../../api/src/utils/skills.ts";
+} from "../skills.ts";
 
 // Dictionary - Spellings to look for; aliases resolve through the shared contract
 const SKILL_SPELLINGS: string[] = [
